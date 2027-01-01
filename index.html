@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pralinen Bestellung</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            padding: 20px;
+        }
+
+        header h1 {
+            font-size: 2.2em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .info-box {
+            background: rgba(255,255,255,0.95);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .info-box h2 {
+            color: #764ba2;
+            margin-bottom: 10px;
+            font-size: 1.3em;
+        }
+
+        .info-box p {
+            color: #555;
+            line-height: 1.6;
+        }
+
+        .settings {
+            background: rgba(255,255,255,0.95);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .settings h2 {
+            color: #764ba2;
+            margin-bottom: 15px;
+        }
+
+        .settings label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .settings input {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1em;
+            margin-bottom: 15px;
+        }
+
+        .settings input:focus {
+            border-color: #764ba2;
+            outline: none;
+        }
+
+        .pralinen-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        @media (min-width: 600px) {
+            .pralinen-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .pralin-card {
+            background: rgba(255,255,255,0.95);
+            border-radius: 12px;
+            padding: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .pralin-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+
+        .pralin-card.has-items {
+            border-left: 4px solid #764ba2;
+        }
+
+        .pralin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .pralin-name {
+            font-weight: 700;
+            color: #333;
+            font-size: 1em;
+        }
+
+        .pralin-price {
+            background: #764ba2;
+            color: white;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+
+        .pralin-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .pralin-controls label {
+            font-size: 0.85em;
+            color: #666;
+            white-space: nowrap;
+        }
+
+        .pralin-controls input {
+            width: 60px;
+            padding: 8px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 1em;
+            font-weight: 600;
+        }
+
+        .pralin-controls input:focus {
+            border-color: #764ba2;
+            outline: none;
+        }
+
+        .pralin-subtotal {
+            font-size: 0.85em;
+            color: #764ba2;
+            font-weight: 600;
+            margin-top: 8px;
+            min-height: 20px;
+        }
+
+        .summary {
+            background: rgba(255,255,255,0.95);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+        }
+
+        .summary h2 {
+            color: #764ba2;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .summary-details {
+            margin-bottom: 15px;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #eee;
+            font-size: 0.95em;
+        }
+
+        .summary-row.total {
+            border-bottom: none;
+            border-top: 2px solid #764ba2;
+            margin-top: 10px;
+            padding-top: 15px;
+            font-size: 1.2em;
+            font-weight: 700;
+            color: #764ba2;
+        }
+
+        .summary-empty {
+            text-align: center;
+            color: #999;
+            padding: 20px;
+            font-style: italic;
+        }
+
+        .customer-info {
+            margin-bottom: 20px;
+        }
+
+        .customer-info h3 {
+            color: #764ba2;
+            margin-bottom: 10px;
+        }
+
+        .customer-info input,
+        .customer-info textarea {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1em;
+            margin-bottom: 10px;
+            font-family: inherit;
+        }
+
+        .customer-info textarea {
+            height: 80px;
+            resize: vertical;
+        }
+
+        .customer-info input:focus,
+        .customer-info textarea:focus {
+            border-color: #764ba2;
+            outline: none;
+        }
+
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 10px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(118, 75, 162, 0.4);
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+        }
+
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(17, 153, 142, 0.4);
+        }
+
+        .edit-section {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 2px dashed #ddd;
+        }
+
+        .edit-section h3 {
+            color: #764ba2;
+            margin-bottom: 10px;
+            font-size: 1em;
+        }
+
+        .edit-item {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 8px;
+            align-items: center;
+        }
+
+        .edit-item input {
+            flex: 1;
+            padding: 8px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 0.9em;
+        }
+
+        .edit-item input:focus {
+            border-color: #764ba2;
+            outline: none;
+        }
+
+        .edit-item .price-input {
+            width: 80px;
+            flex: none;
+        }
+
+        .edit-item button {
+            background: #ff4757;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 8px 12px;
+            cursor: pointer;
+            font-size: 0.8em;
+        }
+
+        .add-btn {
+            background: #764ba2;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 20px;
+            cursor: pointer;
+            font-size: 0.9em;
+            margin-top: 10px;
+        }
+
+        .pack-info {
+            background: #f8f4ff;
+            border-radius: 8px;
+            padding: 10px;
+            margin-top: 5px;
+            font-size: 0.8em;
+            color: #666;
+        }
+
+        footer {
+            text-align: center;
+            color: rgba(255,255,255,0.7);
+            padding: 20px;
+            font-size: 0.9em;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+            .btn, .pralin-controls input {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🍫 Pralinen Bestellung</h1>
+            <p>Wählen Sie Ihre Lieblingspralinen und bestellen Sie bequem online</p>
+        </header>
+
+        <div class="info-box">
+            <h2>ℹ️ So funktioniert's</h2>
+            <p>
+                Unsere Pralinen werden in <strong>6er-Packs</strong> verpackt.
+                Geben Sie einfach die Anzahl der Packs ein, die Sie von jeder Sorte möchten.
+                Der Preis wird automatisch berechnet. Am Ende senden wir Ihre Bestellung direkt an die Herstellung.
+            </p>
+        </div>
+
+        <!-- Einstellungen für Hersteller -->
+        <div class="settings">
+            <h2>⚙️ Einstellungen</h2>
+            <label for="manufacturerEmail">E-Mail des Herstellers:</label>
+            <input type="email" id="manufacturerEmail" placeholder="hersteller@example.com" value="bestellung@pralinen-manufaktur.de">
+
+            <label for="packSize">Pralinen pro Pack:</label>
+            <input type="number" id="packSize" value="6" min="1" max="20">
+
+            <label for="packPrice">Preis pro 6er-Pack (€):</label>
+            <input type="number" id="packPrice" value="12.90" step="0.10" min="0">
+        </div>
+
+        <!-- Pralinenauswahl -->
+        <div id="pralinenContainer">
+            <div class="pralinen-grid" id="pralinenGrid">
+                <!-- Wird dynamisch gefüllt -->
+            </div>
+        </div>
+
+        <!-- Zusammenfassung -->
+        <div class="summary">
+            <h2>📋 Bestellübersicht</h2>
+            <div id="summaryContent">
+                <p class="summary-empty">Noch keine Pralinen ausgewählt</p>
+            </div>
+        </div>
+
+        <!-- Kundeninformationen -->
+        <div class="customer-info">
+            <div class="summary">
+                <h3>Ihre Daten</h3>
+                <input type="text" id="customerName" placeholder="Ihr Name">
+                <input type="email" id="customerEmail" placeholder="Ihre E-Mail-Adresse">
+                <input type="tel" id="customerPhone" placeholder="Telefonnummer (optional)">
+                <textarea id="customerAddress" placeholder="Lieferadresse"></textarea>
+                <textarea id="customerNote" placeholder="Besondere Wünsche oder Anmerkungen (optional)"></textarea>
+            </div>
+        </div>
+
+        <!-- Aktionsbuttons -->
+        <button class="btn btn-primary" onclick="calculateOrder()">🧮 Bestellung berechnen</button>
+        <button class="btn btn-success" onclick="sendOrder()">📧 Bestellung per E-Mail senden</button>
+        <button class="btn btn-secondary" onclick="toggleEdit()">✏️ Pralinensorten bearbeiten</button>
+        <button class="btn btn-secondary" onclick="resetOrder()">🔄 Bestellung zurücksetzen</button>
+
+        <!-- Bearbeitungsmodus -->
+        <div class="summary hidden" id="editSection">
+            <div class="edit-section">
+                <h3>📝 Pralinensorten verwalten</h3>
+                <div id="editList"></div>
+                <button class="add-btn" onclick="addPraline()">+ Neue Praline hinzufügen</button>
+                <br><br>
+                <button class="btn btn-secondary" onclick="saveEdits()">💾 Änderungen speichern</button>
+            </div>
+        </div>
+
+        <footer>
+            <p>🍫 Pralinen Bestell-System | Alle Preise inkl. MwSt.</p>
+        </footer>
+    </div>
+
+    <script>
+        // Standard-Pralinensorten
+        let pralinen = [
+            { id: 1, name: "Dunkle Schokolade", price: 0, quantity: 0 },
+            { id: 2, name: "Vollmilch Schokolade", price: 0, quantity: 0 },
+            { id: 3, name: "Weiße Schokolade", price: 0, quantity: 0 },
+            { id: 4, name: "Nougat", price: 0, quantity: 0 },
+            { id: 5, name: "Praliné Crunchy", price: 0, quantity: 0 },
+            { id: 6, name: "Marzipan", price: 0, quantity: 0 },
+            { id: 7, name: "Sahne Karamell", price: 0, quantity: 0 },
+            { id: 8, name: "Erdbeere", price: 0, quantity: 0 },
+            { id: 9, name: "Himbeere", price: 0, quantity: 0 },
+            { id: 10, name: "Orange", price: 0, quantity: 0 },
+            { id: 11, name: "Zitrone", price: 0, quantity: 0 },
+            { id: 12, name: "Kirsche", price: 0, quantity: 0 },
+            { id: 13, name: "Haselnuss", price: 0, quantity: 0 },
+            { id: 14, name: "Mandel", price: 0, quantity: 0 },
+            { id: 15, name: "Walnuss", price: 0, quantity: 0 },
+            { id: 16, name: "Pistazie", price: 0, quantity: 0 },
+            { id: 17, name: "Kokos", price: 0, quantity: 0 },
+            { id: 18, name: "Kaffee", price: 0, quantity: 0 },
+            { id: 19, name: "Espresso", price: 0, quantity: 0 },
+            { id: 20, name: "Cappuccino", price: 0, quantity: 0 },
+            { id: 21, name: "Tiramisu", price: 0, quantity: 0 },
+            { id: 22, name: "Vanille", price: 0, quantity: 0 },
+            { id: 23, name: "Zimt", price: 0, quantity: 0 },
+            { id: 24, name: "Ingwer", price: 0, quantity: 0 },
+            { id: 25, name: "Chili", price: 0, quantity: 0 },
+            { id: 26, name: "Salz Karamell", price: 0, quantity: 0 },
+            { id: 27, name: "Lakritz", price: 0, quantity: 0 },
+            { id: 28, name: "Matcha", price: 0, quantity: 0 },
+            { id: 29, name: "Honig", price: 0, quantity: 0 },
+            { id: 30, name: "Champagner", price: 0, quantity: 0 }
+        ];
+
+        // Einstellungen laden
+        function getSettings() {
+            return {
+                email: document.getElementById('manufacturerEmail').value,
+                packSize: parseInt(document.getElementById('packSize').value) || 6,
+                packPrice: parseFloat(document.getElementById('packPrice').value) || 12.90
+            };
+        }
+
+        // Pralinen-Grid rendern
+        function renderPralinen() {
+            const grid = document.getElementById('pralinenGrid');
+            const settings = getSettings();
+
+            grid.innerHTML = pralinen.map((p, index) => `
+                <div class="pralin-card ${p.quantity > 0 ? 'has-items' : ''}" id="card-${p.id}">
+                    <div class="pralin-header">
+                        <span class="pralin-name">${p.name}</span>
+                        <span class="pralin-price">${settings.packPrice.toFixed(2)} € / Pack</span>
+                    </div>
+                    <div class="pralin-controls">
+                        <label>Anzahl Packs (je ${settings.packSize} St.):</label>
+                        <input type="number"
+                               id="qty-${p.id}"
+                               value="${p.quantity || ''}"
+                               min="0"
+                               max="99"
+                               onchange="updateQuantity(${p.id}, this.value)"
+                               oninput="updateQuantity(${p.id}, this.value)">
+                    </div>
+                    <div class="pralin-subtotal" id="sub-${p.id}">
+                        ${p.quantity > 0 ? `${p.quantity} Pack(s) = ${p.quantity * settings.packSize} Pralinen = ${(p.quantity * settings.packPrice).toFixed(2)} €` : ''}
+                    </div>
+                    <div class="pack-info">
+                        📦 ${settings.packSize} Pralinen pro Pack
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Menge aktualisieren
+        function updateQuantity(id, value) {
+            const qty = parseInt(value) || 0;
+            const pralin = pralinen.find(p => p.id === id);
+            if (pralin) {
+                pralin.quantity = qty;
+                const settings = getSettings();
+                const subtotal = qty * settings.packPrice;
+                const totalPralinen = qty * settings.packSize;
+
+                const subEl = document.getElementById(`sub-${id}`);
+                const cardEl = document.getElementById(`card-${id}`);
+
+                if (qty > 0) {
+                    subEl.textContent = `${qty} Pack(s) = ${totalPralinen} Pralinen = ${subtotal.toFixed(2)} €`;
+                    cardEl.classList.add('has-items');
+                } else {
+                    subEl.textContent = '';
+                    cardEl.classList.remove('has-items');
+                }
+
+                updateSummary();
+            }
+        }
+
+        // Zusammenfassung aktualisieren
+        function updateSummary() {
+            const settings = getSettings();
+            const selectedItems = pralinen.filter(p => p.quantity > 0);
+            const summaryContent = document.getElementById('summaryContent');
+
+            if (selectedItems.length === 0) {
+                summaryContent.innerHTML = '<p class="summary-empty">Noch keine Pralinen ausgewählt</p>';
+                return;
+            }
+
+            let totalPacks = 0;
+            let totalPralinen = 0;
+            let totalPrice = 0;
+
+            let rows = selectedItems.map(p => {
+                const packs = p.quantity;
+                const pralinen_count = packs * settings.packSize;
+                const price = packs * settings.packPrice;
+                totalPacks += packs;
+                totalPralinen += pralinen_count;
+                totalPrice += price;
+
+                return `
+                    <div class="summary-row">
+                        <span>${p.name}</span>
+                        <span>${packs} Pack(s) (${pralinen_count} St.) = ${price.toFixed(2)} €</span>
+                    </div>
+                `;
+            }).join('');
+
+            rows += `
+                <div class="summary-row total">
+                    <span>Gesamt: ${totalPacks} Packs (${totalPralinen} Pralinen)</span>
+                    <span>${totalPrice.toFixed(2)} €</span>
+                </div>
+            `;
+
+            summaryContent.innerHTML = `<div class="summary-details">${rows}</div>`;
+        }
+
+        // Bestellung berechnen
+        function calculateOrder() {
+            updateSummary();
+            const selectedItems = pralinen.filter(p => p.quantity > 0);
+            if (selectedItems.length === 0) {
+                alert('Bitte wählen Sie mindestens eine Pralinensorte aus.');
+                return;
+            }
+            // Scroll zur Zusammenfassung
+            document.querySelector('.summary').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Bestellung per E-Mail senden
+        function sendOrder() {
+            const settings = getSettings();
+            const selectedItems = pralinen.filter(p => p.quantity > 0);
+
+            if (selectedItems.length === 0) {
+                alert('Bitte wählen Sie mindestens eine Pralinensorte aus.');
+                return;
+            }
+
+            const name = document.getElementById('customerName').value;
+            const email = document.getElementById('customerEmail').value;
+            const phone = document.getElementById('customerPhone').value;
+            const address = document.getElementById('customerAddress').value;
+            const note = document.getElementById('customerNote').value;
+
+            if (!name || !email || !address) {
+                alert('Bitte füllen Sie mindestens Name, E-Mail und Lieferadresse aus.');
+                return;
+            }
+
+            let totalPacks = 0;
+            let totalPralinen = 0;
+            let totalPrice = 0;
+
+            let orderDetails = selectedItems.map(p => {
+                const packs = p.quantity;
+                const pralinen_count = packs * settings.packSize;
+                const price = packs * settings.packPrice;
+                totalPacks += packs;
+                totalPralinen += pralinen_count;
+                totalPrice += price;
+
+                return `• ${p.name}: ${packs} Pack(s) = ${pralinen_count} Pralinen = ${price.toFixed(2)} €`;
+            }).join('\n');
+
+            const subject = encodeURIComponent(`Pralinen Bestellung - ${name}`);
+            const body = encodeURIComponent(
+`NEUE PRALINEN BESTELLUNG
+========================
+
+KUNDENDATEN:
+Name: ${name}
+E-Mail: ${email}
+Telefon: ${phone || 'nicht angegeben'}
+Adresse: ${address}
+
+BESTELLUNG:
+${orderDetails}
+
+ZUSAMMENFASSUNG:
+----------------
+Gesamte Packs: ${totalPacks}
+Gesamte Pralinen: ${totalPralinen} Stück
+Gesamtpreis: ${totalPrice.toFixed(2)} €
+
+VERPACKUNG:
+Jeweils ${settings.packSize} Pralinen pro Pack
+
+${note ? 'ANMERKUNG: ' + note : ''}
+
+========================
+Erstellt am: ${new Date().toLocaleString('de-DE')}
+`);
+
+            window.location.href = `mailto:${settings.email}?subject=${subject}&body=${body}`;
+        }
+
+        // Bestellung zurücksetzen
+        function resetOrder() {
+            if (confirm('Möchten Sie wirklich die gesamte Bestellung zurücksetzen?')) {
+                pralinen.forEach(p => p.quantity = 0);
+                renderPralinen();
+                updateSummary();
+            }
+        }
+
+        // Bearbeitungsmodus umschalten
+        function toggleEdit() {
+            const section = document.getElementById('editSection');
+            section.classList.toggle('hidden');
+            if (!section.classList.contains('hidden')) {
+                renderEditList();
+            }
+        }
+
+        // Bearbeitungsliste rendern
+        function renderEditList() {
+            const editList = document.getElementById('editList');
+            editList.innerHTML = pralinen.map((p, index) => `
+                <div class="edit-item">
+                    <input type="text" value="${p.name}" id="edit-name-${p.id}" placeholder="Name">
+                    <button onclick="removePraline(${p.id})" title="Löschen">✕</button>
+                </div>
+            `).join('');
+        }
+
+        // Praline hinzufügen
+        function addPraline() {
+            const newId = pralinen.length > 0 ? Math.max(...pralinen.map(p => p.id)) + 1 : 1;
+            pralinen.push({ id: newId, name: "Neue Praline", price: 0, quantity: 0 });
+            renderEditList();
+            renderPralinen();
+        }
+
+        // Praline entfernen
+        function removePraline(id) {
+            if (confirm('Diese Praline wirklich entfernen?')) {
+                pralinen = pralinen.filter(p => p.id !== id);
+                renderEditList();
+                renderPralinen();
+            }
+        }
+
+        // Änderungen speichern
+        function saveEdits() {
+            pralinen.forEach(p => {
+                const nameInput = document.getElementById(`edit-name-${p.id}`);
+                if (nameInput) {
+                    p.name = nameInput.value || 'Unbenannt';
+                }
+            });
+            renderPralinen();
+            toggleEdit();
+            alert('Änderungen wurden gespeichert!');
+        }
+
+        // Einstellungen-Änderungen überwachen
+        document.getElementById('packSize').addEventListener('change', () => {
+            renderPralinen();
+            updateSummary();
+        });
+        document.getElementById('packPrice').addEventListener('change', () => {
+            renderPralinen();
+            updateSummary();
+        });
+
+        // Initialisierung
+        renderPralinen();
+        updateSummary();
+    </script>
+</body>
+</html>
